@@ -1,10 +1,34 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseEnvFile } from '../../scripts/sync-cms-content.mjs';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const CMS_DIR = path.join(ROOT, 'cms');
+// Script de migración única: lee los .qmd del repositorio del frontend (UITlaks).
+// Por defecto lo busca junto a este repositorio; cámbialo con FRONTEND_DIR.
+const CMS_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = path.resolve(process.env.FRONTEND_DIR || path.join(CMS_DIR, '..', 'UITalks-Local'));
+function parseEnvFile(contents) {
+  const values = {};
+
+  for (const line of contents.split(/\r?\n/)) {
+    const match = line.match(/^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$/);
+    if (!match) continue;
+
+    let value = match[2];
+    if (
+      (value.startsWith('"') && value.endsWith('"')) ||
+      (value.startsWith("'") && value.endsWith("'"))
+    ) {
+      value = value.slice(1, -1);
+    } else {
+      value = value.replace(/\s+#.*$/, '').trim();
+    }
+
+    values[match[1]] = value;
+  }
+
+  return values;
+}
+
 const TIMEOUT_MS = 10_000;
 const PAGE_SIZE = 100;
 const MAX_PAGES = 1000;
@@ -289,13 +313,13 @@ async function main() {
   try {
     localEnv = parseEnvFile(await readFile(envPath, 'utf8'));
   } catch (error) {
-    throw new Error(`No se pudo leer cms/.env: ${error.message}`, { cause: error });
+    throw new Error(`No se pudo leer .env: ${error.message}`, { cause: error });
   }
 
   const baseUrlValue = process.env.STRAPI_URL || localEnv.STRAPI_URL;
   const token = process.env.STRAPI_IMPORT_TOKEN || localEnv.STRAPI_IMPORT_TOKEN;
-  if (!baseUrlValue) throw new Error('Falta STRAPI_URL en el entorno o en cms/.env.');
-  if (!token) throw new Error('Falta STRAPI_IMPORT_TOKEN en el entorno o en cms/.env. Configúralo como token de API con permisos de lectura, creación y actualización.');
+  if (!baseUrlValue) throw new Error('Falta STRAPI_URL en el entorno o en .env.');
+  if (!token) throw new Error('Falta STRAPI_IMPORT_TOKEN en el entorno o en .env. Configúralo como token de API con permisos de lectura, creación y actualización.');
 
   let parsedUrl;
   try {

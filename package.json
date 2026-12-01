@@ -1,8 +1,8 @@
 {
-  "name": "cms",
+  "name": "uitalks-api",
   "version": "0.1.0",
   "private": true,
-  "description": "A Strapi application",
+  "description": "API de contenido de UI Talks (Strapi 5)",
   "scripts": {
     "build": "strapi build",
     "console": "strapi console",
@@ -10,7 +10,6 @@
     "dev": "strapi develop",
     "develop": "strapi develop",
     "start": "strapi start",
-    "test:sync": "node --test ../scripts/sync-cms-content.test.mjs",
     "strapi": "strapi",
     "upgrade": "npx @strapi/upgrade latest",
     "upgrade:dry": "npx @strapi/upgrade latest --dry",

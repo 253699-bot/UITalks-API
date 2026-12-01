@@ -2,9 +2,9 @@
 /**
  * Carga en Strapi el contenido final de UI Talks: imágenes (assets-cms/), foto de Sobre mí,
  * portadas de los posts publicados, Configuración del blog y landing del UI Talks Kit.
- * También crea un API token de solo lectura y lo guarda en cms/.env (sin imprimirlo).
+ * También crea un API token de solo lectura y lo guarda en .env (sin imprimirlo).
  *
- * Uso (con el servidor de Strapi APAGADO):  cd cms && node scripts/load-uitalks-content.js
+ * Uso (con el servidor de Strapi APAGADO):  node scripts/load-uitalks-content.js
  * Es idempotente: si una imagen ya existe en la biblioteca, la reutiliza.
  */
 const fs = require('node:fs');
@@ -12,8 +12,7 @@ const path = require('node:path');
 const { createStrapi } = require('@strapi/strapi');
 
 const CMS_DIR = path.resolve(__dirname, '..');
-const ROOT = path.resolve(CMS_DIR, '..');
-const ASSETS = path.join(ROOT, 'assets-cms');
+const ASSETS = path.join(CMS_DIR, 'assets-cms');
 
 const COVERS = [
   ['El valor de una buena tipografía', 'buena-tipografia', 'Muestra tipográfica Aa con escala de tamaños en tonos café'],
@@ -196,7 +195,7 @@ async function main() {
     const name = `quarto-build-local-${new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '')}`;
     const token = await tokenService.create({ name, description: 'Lectura para sync-cms-content.mjs', type: 'read-only', lifespan: null });
     readOnlyTokenToEnv(token.accessKey);
-    log(`Token de solo lectura "${name}" creado y guardado en cms/.env.`);
+    log(`Token de solo lectura "${name}" creado y guardado en .env.`);
   } finally {
     await strapi.destroy();
   }

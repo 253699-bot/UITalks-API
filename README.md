@@ -1,4 +1,41 @@
-# CMS de UI Talks
+# UI Talks API
+
+API de contenido de **UI Talks**, el blog sobre UI/UX de la materia de Aplicaciones Web. Es un proyecto de Strapi 5 que guarda los posts, las categorías, la configuración del blog, las landings y las métricas de visitas.
+
+**Documentación de la API:** https://claude.ai/artifact/TnEuSGYw1EFNAkcFuKmqWX
+
+**Frontend** (blog en Quarto, landings y cms-view): https://github.com/253699-bot/UITlaks
+
+## Arquitectura
+
+```
+Panel Strapi (Render)  ->  API REST  ->  Frontend en Vercel (blog Quarto, landings, cms-view)
+Base de datos: Neon (PostgreSQL)    Imágenes: Cloudinary
+```
+
+En producción la API vive en Render (`render.yaml`, plan gratis, región Ohio). En Render gratis el servicio se duerme tras 15 minutos sin uso y tarda cerca de un minuto en despertar.
+
+## Correr en local
+
+1. Copia `.env.example` a `.env` y cambia cada valor de ejemplo por un secreto aleatorio. El archivo `.env` está ignorado por Git: nunca lo subas.
+2. `npm install`
+3. `npm run develop` para editar modelos, o `npm run start` para usar el panel ya compilado.
+4. Abre `http://localhost:1337/admin`.
+
+Pruebas: `npm test`.
+
+## Despliegue en Render
+
+`render.yaml` define el servicio `uitalks-cms`. Las variables con `sync: false` (`PUBLIC_URL`, `DATABASE_URL`, `CLOUDINARY_*`) se escriben en el panel de Render, nunca en este repositorio. Los secretos de Strapi (`APP_KEYS`, `JWT_SECRET`, etc.) los genera Render.
+
+La carpeta `build/` se versiona a propósito: compilar el panel necesita unos 2 GB de memoria y el plan gratis tiene 512 MB. Si cambias algo de `src/admin`, corre `npm run build` y sube `build/` otra vez. Ojo: `npm run develop` borra `build/` al arrancar.
+
+## Scripts de contenido
+
+- `scripts/load-uitalks-content.js`: carga imágenes de `assets-cms/`, portadas, configuración del blog y la landing del producto. Se corre con Strapi apagado: `node scripts/load-uitalks-content.js`.
+- `scripts/import-static-content.mjs`: migración única de los `.qmd` del frontend a Strapi. Busca el frontend en `../UITalks-Local`; cámbialo con la variable `FRONTEND_DIR`.
+
+## Modelos, endpoints y permisos
 
 Strapi 5.59.0 centraliza el contenido de tres experiencias Quarto. El proyecto conserva los modelos y registros que ya existían. Las nuevas estructuras son aditivas.
 
