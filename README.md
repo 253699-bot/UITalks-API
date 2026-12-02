@@ -2,7 +2,7 @@
 
 API de contenido de **UI Talks**, el blog sobre UI/UX de la materia de Aplicaciones Web. Es un proyecto de Strapi 5 que guarda los posts, las categorías, la configuración del blog, las landings y las métricas de visitas.
 
-**Documentación de la API:** https://claude.ai/artifact/TnEuSGYw1EFNAkcFuKmqWX
+**Documentación de la API:** [`docs/Documentacion_API_UITalks_CMS.pdf`](./docs/Documentacion_API_UITalks_CMS.pdf) (también en [Word](./docs/Documentacion_API_UITalks_CMS.docx)). Incluye autenticación, modelos de datos, los 15 endpoints con sus reglas y respuestas, errores y ejemplos.
 
 **Frontend** (blog en Quarto, landings y cms-view): https://github.com/253699-bot/UITlaks
 
